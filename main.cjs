@@ -10,7 +10,7 @@ let mainWindow;
 // Define directory and file for storing app data securely on user's disk
 const dataDir = app.getPath('userData');
 const backupsDir = path.join(dataDir, 'backups');
-const dataFilePath = path.join(dataDir, 'bottle_vault_data.json');
+const dataFilePath = path.join(dataDir, 'duty_roster_data.json');
 
 // IPC Handlers for Local JSON File storage (Option B)
 ipcMain.handle('get-local-data', async () => {
@@ -134,12 +134,12 @@ function createWindow() {
       preload: path.join(__dirname, 'preload.cjs')
     },
     autoHideMenuBar: true,
-    title: "Ceen Bottle Vault",
+    title: "Ceen Duty Roster",
     icon: path.join(__dirname, 'public/favicon.svg')
   });
 
   if (isDev) {
-    mainWindow.loadURL('http://localhost:3007');
+    mainWindow.loadURL('http://localhost:3008');
     // Enable DevTools in development mode
     mainWindow.webContents.openDevTools();
   } else {
@@ -165,14 +165,14 @@ function setupAutomatedBackup() {
         }
         
         const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-        const backupPath = path.join(backupsDir, `bottle_vault_backup_${timestamp}.json`);
+        const backupPath = path.join(backupsDir, `duty_roster_backup_${timestamp}.json`);
         
         fs.copyFileSync(dataFilePath, backupPath);
         console.log(`Automated shadow backup created: ${backupPath}`);
         
         // Optional: Keep only last 10 backups
         const files = fs.readdirSync(backupsDir)
-          .filter(f => f.startsWith('bottle_vault_backup_'))
+          .filter(f => f.startsWith('duty_roster_backup_'))
           .sort()
           .reverse();
           
