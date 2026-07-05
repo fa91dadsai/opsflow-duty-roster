@@ -6,7 +6,7 @@ export default defineConfig({
   base: './',
   plugins: [react()],
   server: {
-    port: 3007,
+    port: 3008,
     watch: {
       ignored: ['**/release/**', '**/dist/**']
     }

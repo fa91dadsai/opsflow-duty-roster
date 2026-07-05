@@ -257,20 +257,22 @@ export function ScheduleView({ onBackToPortal }: ScheduleViewProps) {
   };
 
   return (
-    <div className="dashboard-layout dashboard-layout-full">
-      <main className="main-content-wide">
+    <div className="dashboard-layout-full" style={{ width: '100%' }}>
+      <main className="main-content-wide" style={{ width: '100%' }}>
         
         {/* Header Controls */}
         <div className="view-header view-header-row mb-24">
           <div>
             <div className="view-header-title-row">
-              <button 
-                onClick={onBackToPortal} 
-                className="btn-secondary btn-back-portal" 
-                title="Go to OpsFlow Main Portal"
-              >
-                <Home size={16} /> Portal
-              </button>
+              {onBackToPortal && (
+                <button 
+                  onClick={onBackToPortal} 
+                  className="btn-secondary btn-back-portal" 
+                  title="Go to OpsFlow Main Portal"
+                >
+                  <Home size={16} /> Portal
+                </button>
+              )}
               <h2 className="heading-hero margin-0">Weekly Schedule</h2>
             </div>
             <p className="text-secondary text-secondary-sub">Weekly employee duty roster</p>
