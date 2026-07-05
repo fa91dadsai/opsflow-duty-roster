@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef } from 'react';
+import './ScheduleView.css';
 import { useSchedule } from '../context/ScheduleContext';
 import type { StaffMember } from '../context/ScheduleContext';
 import { ShiftSelectorModal } from './ShiftSelectorModal';
@@ -331,16 +332,27 @@ export function ScheduleView({ onBackToPortal }: ScheduleViewProps) {
           <div className="glass-panel table-container-clean">
             <table className="roster-table width-100">
               <thead>
-                <tr className="roster-header-row">
-                  <th className="roster-header-name">Position</th>
-                  <th className="roster-header-name">Name</th>
+                <tr className="roster-header-row roster-days-row">
+                  <th className="roster-header-name border-bottom-none"></th>
+                  <th className="roster-header-name border-bottom-none"></th>
                   {weekDays.map(day => (
                     <th 
-                      key={day.dateStr} 
-                      className="roster-header-cell"
+                      key={`day-${day.dateStr}`} 
+                      className="roster-header-cell text-center border-bottom-none pb-4"
                     >
-                      <div className="bold">{day.dayNameEn}</div>
-                      <div className="roster-date-badge">
+                      <div className="bold font-size-13 gold-text">{day.dayNameEn}</div>
+                    </th>
+                  ))}
+                </tr>
+                <tr className="roster-header-row roster-dates-row">
+                  <th className="roster-header-name border-top-none pt-4">Position</th>
+                  <th className="roster-header-name border-top-none pt-4">Name</th>
+                  {weekDays.map(day => (
+                    <th 
+                      key={`date-${day.dateStr}`} 
+                      className="roster-header-cell text-center border-top-none pt-4"
+                    >
+                      <div className="roster-date-badge display-inline-block">
                         {day.displayDate}
                       </div>
                     </th>
@@ -348,14 +360,17 @@ export function ScheduleView({ onBackToPortal }: ScheduleViewProps) {
                 </tr>
               </thead>
               <tbody>
-                {staff.map(member => {
+                {staff.map((member, index) => {
                   const pos = positions.find(p => p.id === member.positionId);
                   const posName = pos?.name || 'Unknown';
+                  
+                  const prevMember = index > 0 ? staff[index - 1] : null;
+                  const isNewPosition = prevMember && prevMember.positionId !== member.positionId;
 
                   return (
                     <tr 
                       key={member.id} 
-                      className={`roster-staff-row ${member.isActive ? 'active' : 'inactive'} ${dragOverStaffId === member.id ? 'drag-over-row' : ''}`}
+                      className={`roster-staff-row ${member.isActive ? 'active' : 'inactive'} ${dragOverStaffId === member.id ? 'drag-over-row' : ''} ${isNewPosition ? 'position-separator' : ''}`}
                       draggable
                       onDragStart={e => handleDragStart(e, member.id)}
                       onDragEnd={handleDragEnd}
