@@ -6,3 +6,75 @@
 .border-top-none { border-top: none !important; }
 .pt-4 { padding-top: 4px !important; }
 .pb-4 { padding-bottom: 4px !important; }
+
+/* Dynamic Layout Rows */
+.roster-separator-row {
+  height: 24px;
+  background: var(--bg-surface);
+  position: relative;
+  transition: all 0.2s ease;
+}
+.roster-separator-row td {
+  padding: 0 !important;
+  border-top: 1px dashed rgba(226, 183, 110, 0.3) !important;
+  border-bottom: 1px dashed rgba(226, 183, 110, 0.3) !important;
+}
+.roster-separator-row .separator-content {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  z-index: 10;
+}
+.roster-separator-row:hover .separator-content {
+  opacity: 1;
+}
+.roster-separator-line {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(226, 183, 110, 0.6), transparent);
+}
+
+.roster-dayheader-row {
+  background: var(--bg-elevated);
+  transition: all 0.2s ease;
+}
+.roster-dayheader-row td {
+  padding-top: 12px !important;
+  padding-bottom: 12px !important;
+  border-top: 1px solid var(--border-glass-strong) !important;
+  border-bottom: 1px solid var(--border-glass-strong) !important;
+}
+.roster-dayheader-row:hover .separator-content {
+  opacity: 1;
+}
+
+.btn-delete-row {
+  background: var(--bg-obsidian);
+  border: 1px solid var(--danger);
+  color: var(--danger);
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.2s ease;
+}
+.btn-delete-row:hover {
+  background: var(--danger);
+  color: #fff;
+  transform: scale(1.1);
+}
+

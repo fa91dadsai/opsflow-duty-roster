@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import './ScheduleView.css';
 import { useSchedule } from '../context/ScheduleContext';
 import type { StaffMember } from '../context/ScheduleContext';
@@ -21,6 +21,54 @@ interface ScheduleViewProps {
   onBackToPortal?: () => void;
 }
 
+const hexToRgba = (hex: string, alpha: number): string => {
+  if (!hex) return '';
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+};
+
+interface ShiftBadgeProps {
+  badge: { label: string; color: string; isEmpty: boolean };
+  assignment?: { notes?: string };
+}
+
+function ShiftBadge({ badge, assignment }: ShiftBadgeProps) {
+  const badgeRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (badgeRef.current) {
+      if (badge.isEmpty) {
+        badgeRef.current.style.background = '';
+        badgeRef.current.style.border = '';
+        badgeRef.current.style.color = '';
+      } else {
+        badgeRef.current.style.background = hexToRgba(badge.color, 0.1);
+        badgeRef.current.style.border = `1px solid ${hexToRgba(badge.color, 0.3)}`;
+        badgeRef.current.style.color = badge.color;
+      }
+    }
+  }, [badge.isEmpty, badge.color]);
+
+  return (
+    <div 
+      ref={badgeRef}
+      className={`shift-cell-badge min-height-36 display-flex align-center justify-between ${badge.isEmpty ? 'shift-empty' : ''}`}
+    >
+      <span>{badge.label}</span>
+      {assignment?.notes && (
+        <span 
+          className="roster-shift-notes"
+          title={assignment.notes}
+        >
+          * {assignment.notes}
+        </span>
+      )}
+    </div>
+  );
+}
+
 export function ScheduleView({ onBackToPortal }: ScheduleViewProps) {
   const {
     positions,
@@ -31,6 +79,8 @@ export function ScheduleView({ onBackToPortal }: ScheduleViewProps) {
     updateStaff,
     deleteStaff,
     updateStaffOrder,
+    addSeparatorRow,
+    addDayHeaderRow,
     loadDemoData
   } = useSchedule();
 
@@ -215,13 +265,6 @@ export function ScheduleView({ onBackToPortal }: ScheduleViewProps) {
     return `${hour}:${minStr} ${ampm}`;
   };
 
-  const hexToRgba = (hex: string, alpha: number): string => {
-    const r = parseInt(hex.slice(1, 3), 16);
-    const g = parseInt(hex.slice(3, 5), 16);
-    const b = parseInt(hex.slice(5, 7), 16);
-    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-  };
-
   const getShiftBadgeStyle = (assignment?: { shiftPresetId: string; customTimeRange?: { startTime: string; endTime: string } }) => {
     if (!assignment) return { label: '+', color: '', isEmpty: true };
 
@@ -258,8 +301,8 @@ export function ScheduleView({ onBackToPortal }: ScheduleViewProps) {
   };
 
   return (
-    <div className="dashboard-layout-full" style={{ width: '100%' }}>
-      <main className="main-content-wide" style={{ width: '100%' }}>
+    <div className="dashboard-layout-full w-full">
+      <main className="main-content-wide w-full">
         
         {/* Header Controls */}
         <div className="view-header view-header-row mb-24">
@@ -294,8 +337,24 @@ export function ScheduleView({ onBackToPortal }: ScheduleViewProps) {
             >
               <UserPlus size={16} /> Add Staff
             </button>
+            <div className="display-flex gap-5 header-actions-divider">
+              <button 
+                className="btn-secondary btn-header-action" 
+                onClick={addSeparatorRow}
+                title="Add a visual separator line"
+              >
+                + Line
+              </button>
+              <button 
+                className="btn-secondary btn-header-action" 
+                onClick={addDayHeaderRow}
+                title="Add a day names/dates header row"
+              >
+                + Days Header
+              </button>
+            </div>
             <button 
-              className="btn-secondary" 
+              className="btn-secondary ml-5" 
               onClick={loadDemoData}
               title="Reset & Load Demo Data"
             >
@@ -365,7 +424,60 @@ export function ScheduleView({ onBackToPortal }: ScheduleViewProps) {
                   const posName = pos?.name || 'Unknown';
                   
                   const prevMember = index > 0 ? staff[index - 1] : null;
-                  const isNewPosition = prevMember && prevMember.positionId !== member.positionId;
+                  const isNewPosition = member.rowType !== 'separator' && member.rowType !== 'day_header' && 
+                                        prevMember && prevMember.rowType !== 'separator' && prevMember.rowType !== 'day_header' && 
+                                        prevMember.positionId !== member.positionId;
+
+                  if (member.rowType === 'separator') {
+                    return (
+                      <tr 
+                        key={member.id} 
+                        className={`roster-separator-row ${dragOverStaffId === member.id ? 'drag-over-row' : ''}`}
+                        draggable
+                        onDragStart={e => handleDragStart(e, member.id)}
+                        onDragEnd={handleDragEnd}
+                        onDragOver={e => handleDragOver(e, member.id)}
+                        onDrop={e => handleDrop(e, member.id)}
+                      >
+                        <td colSpan={2 + weekDays.length}>
+                          <div className="roster-separator-line"></div>
+                          <div className="separator-content">
+                            <button onClick={() => deleteStaff(member.id)} className="btn-delete-row" title="Delete Separator Line">
+                              <Trash2 size={12} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  }
+
+                  if (member.rowType === 'day_header') {
+                    return (
+                      <tr 
+                        key={member.id} 
+                        className={`roster-dayheader-row ${dragOverStaffId === member.id ? 'drag-over-row' : ''}`}
+                        draggable
+                        onDragStart={e => handleDragStart(e, member.id)}
+                        onDragEnd={handleDragEnd}
+                        onDragOver={e => handleDragOver(e, member.id)}
+                        onDrop={e => handleDrop(e, member.id)}
+                      >
+                        <td colSpan={2} className="position-relative">
+                          <div className="separator-content separator-content-left">
+                            <button onClick={() => deleteStaff(member.id)} className="btn-delete-row" title="Delete Days Header">
+                              <Trash2 size={12} />
+                            </button>
+                          </div>
+                        </td>
+                        {weekDays.map(day => (
+                          <td key={`h-${member.id}-${day.dateStr}`} className="text-center font-size-12 gold-text bold">
+                            {day.dayNameEn} <br/>
+                            <span className="text-secondary font-weight-normal">{day.displayDate}</span>
+                          </td>
+                        ))}
+                      </tr>
+                    );
+                  }
 
                   return (
                     <tr 
@@ -423,24 +535,7 @@ export function ScheduleView({ onBackToPortal }: ScheduleViewProps) {
                             onClick={() => setActiveCell({ date: day.dateStr, staffId: member.id, staffName: member.name })}
                             className="roster-cell-day"
                           >
-                            <div 
-                              className={`shift-cell-badge min-height-36 display-flex align-center justify-between ${badge.isEmpty ? 'shift-empty' : ''}`}
-                              style={badge.isEmpty ? undefined : {
-                                background: hexToRgba(badge.color, 0.1),
-                                border: `1px solid ${hexToRgba(badge.color, 0.3)}`,
-                                color: badge.color,
-                              }}
-                            >
-                              <span>{badge.label}</span>
-                              {assignment?.notes && (
-                                <span 
-                                  className="roster-shift-notes"
-                                  title={assignment.notes}
-                                >
-                                  * {assignment.notes}
-                                </span>
-                              )}
-                            </div>
+                            <ShiftBadge badge={badge} assignment={assignment} />
                           </td>
                         );
                       })}
@@ -479,7 +574,7 @@ export function ScheduleView({ onBackToPortal }: ScheduleViewProps) {
                               );
                             })
                           ) : (
-                            <span className="text-muted font-size-11" style={{ opacity: 0.6 }}>No coverage</span>
+                            <span className="text-muted font-size-11 opacity-60">No coverage</span>
                           )}
                         </div>
                       </td>

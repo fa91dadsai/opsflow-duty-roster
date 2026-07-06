@@ -26,7 +26,7 @@ export default function App() {
 
   return (
     <ScheduleProvider>
-      <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', background: 'var(--bg-obsidian)', color: 'var(--text-primary)', width: '100%' }}>
+      <div className="app-layout-root">
         {isElectron && (
           <div className="window-controls-container">
             <button 
@@ -47,18 +47,10 @@ export default function App() {
         )}
 
         {/* Header Controls for Standalone App */}
-        <header 
-          className="display-flex justify-content-between align-center" 
-          style={{ 
-            padding: '16px 24px', 
-            background: 'var(--bg-surface)', 
-            borderBottom: '1px solid var(--border-glass)',
-            zIndex: 10
-          }}
-        >
+        <header className="display-flex justify-content-between align-center app-header-bar">
           <div className="portal-header-logo-wrap">
             <div className="portal-header-logo">R</div>
-            <span className="portal-header-logo-text" style={{ color: 'var(--text-primary)', marginLeft: '10px' }}>OPSFLOW ROSTER</span>
+            <span className="portal-header-logo-text">OPSFLOW ROSTER</span>
           </div>
 
           <div className="portal-header-actions">
@@ -66,7 +58,6 @@ export default function App() {
               onClick={toggleTheme}
               className="portal-theme-btn"
               title="Toggle Light/Dark Theme"
-              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
             >
               {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
             </button>

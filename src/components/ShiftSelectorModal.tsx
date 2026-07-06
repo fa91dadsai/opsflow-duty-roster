@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useSchedule } from '../context/ScheduleContext';
 import { X, Clock, Calendar, Check, Save, Palette } from 'lucide-react';
 
@@ -6,6 +6,111 @@ const COLOR_SWATCHES = [
   '#4BB8A9', '#D4A574', '#5B9BD5', '#E85D5D', '#9B7ED8',
   '#6BCB77', '#F0A500', '#E884A8', '#64748B', '#00BCD4',
 ];
+
+const hexToRgba = (hex: string, alpha: number): string => {
+  if (!hex) return '';
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+};
+
+interface ColorSwatchButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  swatch: string;
+  isActive: boolean;
+  onChooseColor: (color: string) => void;
+}
+
+function ColorSwatchButton({ swatch, isActive, onChooseColor, ...props }: ColorSwatchButtonProps) {
+  const ref = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (ref.current) {
+      ref.current.style.background = swatch;
+    }
+  }, [swatch]);
+
+  return (
+    <button
+      ref={ref}
+      type="button"
+      className={`color-swatch ${isActive ? 'active' : ''}`}
+      onClick={() => onChooseColor(swatch)}
+      title={swatch}
+      {...props}
+    />
+  );
+}
+
+interface PresetCardProps {
+  preset: { id: string; name: string; color?: string; startTime?: string; endTime?: string };
+  isSelected: boolean;
+  onSelect: (presetId: string) => void;
+}
+
+function PresetCard({ preset, isSelected, onSelect }: PresetCardProps) {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const dotRef = useRef<HTMLSpanElement>(null);
+  const nameRef = useRef<HTMLDivElement>(null);
+  const checkRef = useRef<any>(null);
+
+  const c = preset.color || '#4BB8A9';
+
+  useEffect(() => {
+    if (cardRef.current) {
+      cardRef.current.style.borderColor = isSelected ? c : '';
+      cardRef.current.style.background = isSelected ? hexToRgba(c, 0.12) : '';
+    }
+    if (dotRef.current) {
+      dotRef.current.style.background = c;
+    }
+    if (nameRef.current) {
+      nameRef.current.style.color = c;
+    }
+    if (checkRef.current) {
+      checkRef.current.style.color = c;
+    }
+  }, [isSelected, c]);
+
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      onClick={() => onSelect(preset.id)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          onSelect(preset.id);
+        }
+      }}
+      className={`preset-card glass-panel flex-grow preset-card-padding ${isSelected ? 'active' : ''}`}
+      title={`Select ${preset.name} shift`}
+      ref={cardRef}
+    >
+      <div className="display-flex align-center gap-10">
+        <span
+          ref={dotRef}
+          className="shift-color-dot"
+        />
+        <div>
+          <div ref={nameRef} className="font-size-13 bold">
+            {preset.name.split(' (')[0]}
+          </div>
+          {preset.startTime && (
+            <div className="text-secondary font-size-11 margin-top-2">
+              {preset.startTime} - {preset.endTime}
+            </div>
+          )}
+        </div>
+      </div>
+      {isSelected && (
+        <Check 
+          ref={checkRef}
+          size={16} 
+          className="preset-check-icon"
+        />
+      )}
+    </div>
+  );
+}
 
 interface ShiftSelectorModalProps {
   date: string;
@@ -58,12 +163,6 @@ export function ShiftSelectorModal({
     }
   };
 
-  const hexToRgba = (hex: string, alpha: number): string => {
-    const r = parseInt(hex.slice(1, 3), 16);
-    const g = parseInt(hex.slice(3, 5), 16);
-    const b = parseInt(hex.slice(5, 7), 16);
-    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-  };
 
   const handleSave = (applyToWholeWeek: boolean) => {
     let finalPresetId = selectedPresetId;
@@ -147,68 +246,19 @@ export function ShiftSelectorModal({
               <div className="preset-grid">
                 {shiftPresets.map(preset => {
                   const isSelected = selectedPresetId === preset.id;
-                  const c = preset.color || '#4BB8A9';
                   return (
                     <div key={preset.id} className="preset-card-wrapper">
                       <div className="display-flex align-center width-100 position-relative">
-                        <div
-                          role="button"
-                          tabIndex={0}
-                          onClick={() => setSelectedPresetId(preset.id)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                              setSelectedPresetId(preset.id);
-                            }
-                          }}
-                          className={`preset-card glass-panel flex-grow ${isSelected ? 'active' : ''}`}
-                          title={`Select ${preset.name} shift`}
-                          style={{
-                            borderColor: isSelected ? c : undefined,
-                            background: isSelected ? hexToRgba(c, 0.12) : undefined,
-                            paddingRight: '48px',
-                          }}
-                        >
-                          <div className="display-flex align-center gap-10">
-                            <span
-                              className="shift-color-dot"
-                              style={{ background: c }}
-                            />
-                            <div>
-                              <div className="font-size-13 bold" style={{ color: c }}>
-                                {preset.name.split(' (')[0]}
-                              </div>
-                              {preset.startTime && (
-                                <div className="text-secondary font-size-11 margin-top-2">
-                                  {preset.startTime} - {preset.endTime}
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                          {isSelected && (
-                            <Check 
-                              size={16} 
-                              style={{ 
-                                color: c, 
-                                position: 'absolute', 
-                                right: '48px', 
-                                top: '50%', 
-                                transform: 'translateY(-50%)' 
-                              }} 
-                            />
-                          )}
-                        </div>
+                        <PresetCard 
+                          preset={preset}
+                          isSelected={isSelected}
+                          onSelect={setSelectedPresetId}
+                        />
 
-                        {/* Floating palette button positioned on top but outside of the interactive card */}
+                        {/* Floating palette button */}
                         <button
                           type="button"
                           className="color-edit-btn"
-                          style={{ 
-                            position: 'absolute', 
-                            right: '14px', 
-                            top: '50%', 
-                            transform: 'translateY(-50%)', 
-                            zIndex: 3 
-                          }}
                           onClick={(e) => {
                             e.stopPropagation();
                             setEditingColorPresetId(editingColorPresetId === preset.id ? null : preset.id);
@@ -222,16 +272,14 @@ export function ShiftSelectorModal({
                       {editingColorPresetId === preset.id && (
                         <div className="color-picker-inline">
                           {COLOR_SWATCHES.map(swatch => (
-                            <button
+                            <ColorSwatchButton 
                               key={swatch}
-                              type="button"
-                              className={`color-swatch ${preset.color === swatch ? 'active' : ''}`}
-                              style={{ background: swatch }}
-                              onClick={() => {
-                                updateShiftPresetColor(preset.id, swatch);
+                              swatch={swatch}
+                              isActive={preset.color === swatch}
+                              onChooseColor={(color) => {
+                                updateShiftPresetColor(preset.id, color);
                                 setEditingColorPresetId(null);
                               }}
-                              title={swatch}
                             />
                           ))}
                         </div>
@@ -285,13 +333,11 @@ export function ShiftSelectorModal({
                 <label className="gold-text font-size-12">Shift Color</label>
                 <div className="color-picker-row">
                   {COLOR_SWATCHES.map(swatch => (
-                    <button
+                    <ColorSwatchButton 
                       key={swatch}
-                      type="button"
-                      className={`color-swatch ${customColor === swatch ? 'active' : ''}`}
-                      style={{ background: swatch }}
-                      onClick={() => setCustomColor(swatch)}
-                      title={swatch}
+                      swatch={swatch}
+                      isActive={customColor === swatch}
+                      onChooseColor={setCustomColor}
                     />
                   ))}
                 </div>

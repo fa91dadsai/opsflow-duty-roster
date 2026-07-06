@@ -8,6 +8,7 @@ export interface JobPosition {
 
 export interface StaffMember {
   id: string;
+  rowType?: 'staff' | 'separator' | 'day_header';
   name: string;
   positionId: string;
   phone?: string;
@@ -45,6 +46,8 @@ interface ScheduleContextType {
   addPosition: (name: string) => void;
   deletePosition: (id: string) => void;
   addStaff: (name: string, positionId: string, phone?: string) => void;
+  addSeparatorRow: () => void;
+  addDayHeaderRow: () => void;
   updateStaff: (id: string, name: string, positionId: string, phone?: string, isActive?: boolean) => void;
   deleteStaff: (id: string) => void;
   updateStaffOrder: (newStaffList: StaffMember[]) => void;
@@ -138,7 +141,17 @@ export function ScheduleProvider({ children }: { children: React.ReactNode }) {
 
   const addStaff = useCallback((name: string, positionId: string, phone?: string) => {
     const id = `staff-${crypto.randomUUID()}`;
-    setStaff(prev => [...prev, { id, name, positionId, phone, isActive: true }]);
+    setStaff(prev => [...prev, { id, rowType: 'staff', name, positionId, phone, isActive: true }]);
+  }, []);
+
+  const addSeparatorRow = useCallback(() => {
+    const id = `separator-${crypto.randomUUID()}`;
+    setStaff(prev => [...prev, { id, rowType: 'separator', name: '', positionId: '', isActive: true }]);
+  }, []);
+
+  const addDayHeaderRow = useCallback(() => {
+    const id = `day_header-${crypto.randomUUID()}`;
+    setStaff(prev => [...prev, { id, rowType: 'day_header', name: '', positionId: '', isActive: true }]);
   }, []);
 
   const updateStaff = useCallback((id: string, name: string, positionId: string, phone?: string, isActive: boolean = true) => {
@@ -233,6 +246,8 @@ export function ScheduleProvider({ children }: { children: React.ReactNode }) {
         addPosition,
         deletePosition,
         addStaff,
+        addSeparatorRow,
+        addDayHeaderRow,
         updateStaff,
         deleteStaff,
         updateStaffOrder,

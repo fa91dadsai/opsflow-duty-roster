@@ -7593,6 +7593,7 @@ body.light-theme .window-close-btn:hover {
   z-index: 2;
   background: var(--bg-surface);
   border-bottom: 2px solid var(--border-glass-strong);
+  -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
 
@@ -7863,6 +7864,7 @@ tr:hover .staff-actions-hover {
   background: rgba(255, 255, 255, 0.015);
   border: 1px solid rgba(255, 255, 255, 0.04);
   border-radius: 10px;
+  -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
 }
 .date-title-wrap {
@@ -8433,6 +8435,82 @@ select.text-input-new {
   border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
   padding-bottom: 12px !important;
   margin-bottom: 8px !important;
+}
+
+/* App Layout & Portal Header Styles */
+.app-layout-root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--bg-obsidian);
+  color: var(--text-primary);
+  width: 100%;
+}
+
+.app-header-bar {
+  padding: 16px 24px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-glass);
+  z-index: 10;
+}
+
+.portal-header-logo-text {
+  color: var(--text-primary);
+  margin-left: 10px;
+}
+
+.portal-theme-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ScheduleView layout and component helper classes */
+.w-full {
+  width: 100%;
+}
+
+.header-actions-divider {
+  border-left: 1px solid var(--border-glass-strong);
+  padding-left: 10px;
+  margin-left: 5px;
+}
+
+.ml-5 {
+  margin-left: 5px;
+}
+
+.position-relative {
+  position: relative;
+}
+
+.separator-content-left {
+  left: 20px;
+  right: auto;
+}
+
+.opacity-60 {
+  opacity: 0.6;
+}
+
+/* ShiftSelectorModal styling helper classes to avoid inline styles */
+.preset-card-padding {
+  padding-right: 48px !important;
+}
+
+.preset-check-icon {
+  position: absolute;
+  right: 48px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.color-edit-btn {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
 }
 
 
