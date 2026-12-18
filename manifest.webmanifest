@@ -1,0 +1,33 @@
+{
+  "id": "./",
+  "name": "OpsFlow Command · Schedule & Duty Roster",
+  "short_name": "OpsFlow Command",
+  "description": "OpsFlow Hospitality Manager Command Center — Weekly Duty Roster, Tip Pool, Staff & Operations",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070b10",
+  "theme_color": "#070b10",
+  "categories": ["business", "productivity"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
