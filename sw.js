@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'opsflow-schedule-pwa-v1';
+const CACHE_NAME = 'opsflow-schedule-pwa-v3';
 const CACHE_PREFIX = 'opsflow-schedule-pwa-';
 const PRECACHE_URLS = [
   './',
@@ -81,12 +81,14 @@ self.addEventListener('fetch', (event) => {
     caches.match(req, { ignoreSearch: true }).then((cached) => {
       if (cached) return cached;
       return fetch(req).then((resp) => {
-        if (resp && resp.ok && resp.type === 'basic') {
+        const contentType = resp.headers.get('content-type') || '';
+        const isJsRequest = /\.m?js(\?|$)/i.test(url.pathname);
+        if (resp && resp.ok && resp.type === 'basic' && !(isJsRequest && contentType.includes('text/html'))) {
           const clone = resp.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
         }
         return resp;
-      });
+      }).catch(() => new Response('', { status: 503 }));
     }),
   );
 });
